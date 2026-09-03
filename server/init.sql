@@ -14,6 +14,6 @@ CREATE TABLE IF NOT EXISTS user (
 
 INSERT INTO user (name, lastname, document, address, age, email, phone) VALUES
     ('David', 'Lopez', '893748912', 'Tres Rios, Cartago', 20, 'davidlopez@example.com', '88888888'),
-    ('Maria', 'Gonzalez', '987654321', 'San Jose, San Jose', 25, 'mariagonz@example.com', '87777777'),
-    ('Juan', 'Perez', '456789123', 'Alajuela, Alajuela', 30, 'juanperez@example.com', '86666666'),
-    ('Ana', 'Martinez', '321654987', 'Heredia, Heredia', 28, 'anamartinez@example.com', '85555555');
+    ('Maria', 'Gonzalez', '987654321', 'Curridabat, San Jose', 25, 'mariagonz@example.com', '87777777'),
+    ('Juan', 'Perez', '456789123', 'Grecia, Alajuela', 30, 'juanperez@example.com', '86666666'),
+    ('Ana', 'Martinez', '321654987', 'Flores, Heredia', 28, 'anamartinez@example.com', '85555555');
