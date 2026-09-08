@@ -1,0 +1,36 @@
+services:
+  Tarea1DB:
+    image: postgres:16
+    container_name: Tarea1DB
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${DB_NAME}
+    volumes:
+      - ./dbVolumen:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${DB_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  Tarea1Server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tarea1-server:latest
+    container_name: Tarea1Server
+    ports:
+      - "${SERVER_PORT}:${SERVER_PORT}"
+    environment:
+      - DB_HOST=Tarea1DB
+      - DB_PORT=5432
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - PORT=${SERVER_PORT}
+    depends_on:
+      Tarea1DB:
+        condition: service_healthy

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+Dockerfile
+.dockerignore
+.git
+init.sql
+docker-compose.yml
+.env
+.env.example
+dbVolume/

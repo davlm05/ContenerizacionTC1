@@ -1,7 +1,6 @@
 import express, { Request, Response, NextFunction } from 'express';
 import dotenv from 'dotenv';
 import {
-  initSchema,
   isReady,
   createUser,
   getUsers,
@@ -197,8 +196,6 @@ app.use((_req: Request, res: Response) => {
 });
 
 async function startServer() {
-  await initSchema();
-
   const server = app.listen(port, () => {
     console.log(`[INFO] Servidor iniciado en http://localhost:${port}`);
 

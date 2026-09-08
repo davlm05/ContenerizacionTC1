@@ -59,31 +59,6 @@ export function isValidUUID(id: unknown): id is string {
   return typeof id === 'string' && UUID_REGEX.test(id);
 }
 
-// Inicialización automática del esquema al arrancar
-export async function initSchema(): Promise<void> {
-  const ddl = `
-    CREATE TABLE IF NOT EXISTS "user" (
-        userID          UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
-        name            VARCHAR(50)  NOT NULL, 
-        lastname        VARCHAR(50)  NOT NULL,
-        document        VARCHAR(15)  NOT NULL UNIQUE,
-        address         VARCHAR(200) NOT NULL,
-        age             INTEGER      NOT NULL CHECK (age > 0 AND age <= 100),
-        email           VARCHAR(150),
-        phone           VARCHAR(20),
-        createdAt       TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-        updatedAt       TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-        deletedAt       TIMESTAMPTZ  DEFAULT NULL
-    );
-  `;
-  try {
-    await pool.query(ddl);
-    console.log('[DB OK] Esquema verificado/inicializado correctamente en PostgreSQL.');
-  } catch (error) {
-    console.error('[DB ERROR] Error al inicializar esquema:', error);
-  }
-}
-
 export async function isReady(): Promise<boolean> {
   try {
     const res = await pool.query('SELECT 1;');
