@@ -1,6 +1,6 @@
 # Tarea 1 - Contenerización
 
-**Estudiantes:** David López Murillo - Tomas Blandon
+**Estudiantes:** David López Murillo - Tomás Blando - Lindsay Marín
 
 ## Instrucciones para la ejecución
 
