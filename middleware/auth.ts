@@ -1,28 +1,25 @@
 
 import { Request, Response, NextFunction } from 'express';
-import { createRemoteJWKSet, jwtVerify } from 'jose';		// Biblioteca de validación de JWT para Typescript
+import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { keycloakConfig } from '../config/keycloak';
-
 
 const JWKS = createRemoteJWKSet(new URL(keycloakConfig.jwksUri));
 
-
 export interface AuthenticatedRequest extends Request {
   user?: {
-    sub: string;        // UUID de usuario en Keycloak
+    sub: string;
     email?: string;
     name?: string;
     roles: string[];
   };
 }
 
-//Funcion para verificar que el usuario cuente con un método de autenticacion
 export async function requireAuth(
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction
 ) {
-  const header = req.headers.authorization;		// Se obtiene el header para hacer la autenticacion
+  const header = req.headers.authorization;
 
   if (!header || !header.startsWith('Bearer ')) {
     return res.status(401).json({
@@ -30,7 +27,7 @@ export async function requireAuth(
     });
   }
 
-  const token = header.slice(7); // se recorta "Bearer " del header
+  const token = header.slice(7);
 
   try {
     const { payload } = await jwtVerify(token, JWKS, {
@@ -54,7 +51,6 @@ export async function requireAuth(
   }
 }
 
-// Verifica que el usuario tenga role de admin para el proceso
 export function requireRole(role: string) {
   return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     if (!req.user) {

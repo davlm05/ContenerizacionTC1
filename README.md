@@ -8,8 +8,9 @@
 
 * Tener Docker instalado y en ejecución.
 * Tener el repositorio de GitHub clonado en el entorno local.
+* Para el despliegue con Kubernetes, contar con `kubectl` y `kind` instalados en el sistema.
 
-### Paso a paso
+### Ejecución con Docker Compose
 
 Se asume que el usuario ya tiene el repositorio de GitHub clonado en su entorno local.
 
@@ -40,6 +41,50 @@ Se asume que el usuario ya tiene el repositorio de GitHub clonado en su entorno 
 
    Este comando detendrá y eliminará los contenedores, pero no eliminará el volumen de la base de datos, por lo que los datos persistirán para futuras ejecuciones.
 
+### Ejecución con Kubernetes (Kind y Kustomize)
+
+Se asume que la terminal se encuentra abierta en la raíz del proyecto (`Tarea_1`).
+
+1. Dirigirse al directorio `server` y construir la imagen de Docker del servicio para tenerla disponible de forma local:
+
+   ```bash
+   cd server
+   docker build -t tarea1-server:latest .
+   cd ..
+   ```
+
+2. Crear el clúster de Kubernetes en Docker utilizando el archivo de configuración proveído:
+
+   ```bash
+   kind create cluster --config k8s/kind-config.yaml
+   ```
+
+3. Cargar la imagen del servidor previamente construida dentro del clúster de Kind:
+
+   ```bash
+   kind load docker-image tarea1-server:latest --name tarea1-cluster
+   ```
+
+4. Desplegar toda la infraestructura (Base de datos, Servidor de TypeScript y Keycloak) utilizando Kustomize:
+
+   ```bash
+   kubectl apply -k k8s/overlays/dev
+   ```
+
+   *Nota: En este entorno, la inicialización de la base de datos es manejada directamente por Kubernetes montando un `ConfigMap` con las instrucciones SQL, lo cual aligera la responsabilidad del servidor.*
+
+5. Se puede comprobar que los servicios están funcionando y verificar cuándo estén listos revisando el estado de los *pods*:
+
+   ```bash
+   kubectl get pods
+   ```
+
+6. Para eliminar el clúster y limpiar el entorno, utilizar el siguiente comando:
+
+   ```bash
+   kind delete cluster --name tarea1-cluster
+   ```
+
 ## Justificaciones
 
 ### Dockerfile del servicio
@@ -48,10 +93,19 @@ Se asume que el usuario ya tiene el repositorio de GitHub clonado en su entorno 
 
 * Para excluir los archivos que no son necesarios para la construcción de la imagen, se optó por usar `.dockerignore`, lo que permite agregar tanto archivos como directorios para que sean ignorados durante la construcción de la imagen.
 
-#### Docker Compose
+### Diferencias y configuración: Docker Compose vs. Kubernetes
 
-* Para la orquestación de los servicios se optó por usar `healthcheck`, por lo que el servicio `Tarea1Server` no inicia su levantamiento en Docker hasta que se compruebe que tanto la base de datos como el servicio de Keycloak estén funcionando correctamente.
+* **Manejo del Entorno y Orquestación:**
+  * **Docker Compose**  Se optó por usar `healthcheck`, por lo que el servicio `Tarea1Server` no inicia su levantamiento en Docker hasta que se compruebe que tanto la base de datos como el servicio de Keycloak estén funcionando correctamente.
+  * **Kubernetes** Se implementó utilizando *Kustomize* para modularizar la infraestructura separando los recursos en `k8s/base` y `k8s/overlays`. Kubernetes gestiona el levantamiento de los servicios mediante pruebas de salud (*Liveness* y *Readiness Probes*).
 
+* **Inicialización de la Base de Datos:**
+  * En **Compose**, se monta un volumen local para inyectar el script directamente.
+  * En **Kubernetes**, `init.sql` se empaqueta en un recurso tipo `ConfigMap`. Posteriormente, Kubernetes monta este archivo directamente en el contenedor de PostgreSQL.
+
+* **Gestión de Variables y Seguridad:**
+  * En lugar de depender exclusivamente de archivos `.env` convencionales, la configuración de Kubernetes centraliza las variables del sistema y credenciales a través de recursos nativos (`ConfigMap` y `Secret`).
+* 
 ## Pruebas
 
 ### Unitarias
