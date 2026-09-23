@@ -1,4 +1,5 @@
 import express, { Request, Response, NextFunction } from 'express';
+import { requireAuth, requireRole, AuthenticatedRequest } from './middleware/auth';
 import dotenv from 'dotenv';
 import {
   isReady,
@@ -50,7 +51,7 @@ app.get('/ready', async (_req: Request, res: Response) => {
 });
 
 
-app.post('/users', async (req: Request, res: Response) => {
+app.post('/users', requireAuth, requireRole('admin'), async (req: AuthenticatedRequest, res: Response) => {
   const { name, lastname, document, address, age, email, phone } = req.body || {};
 
   if (!name || !lastname || !document || !address || age === undefined) {
@@ -127,7 +128,7 @@ app.get('/users/:id', async (req: Request, res: Response) => {
   }
 });
 
-app.put('/users/:id', async (req: Request, res: Response) => {
+app.put('/users/:id', requireAuth, requireRole('admin'), async (req: AuthenticatedRequest, res: Response) => {
   const id = req.params.id;
 
   if (!isValidUUID(id)) {
@@ -172,7 +173,7 @@ app.put('/users/:id', async (req: Request, res: Response) => {
   }
 });
 
-app.delete('/users/:id', async (req: Request, res: Response) => {
+app.delete('/users/:id', requireAuth, requireRole('admin'), async (req: AuthenticatedRequest, res: Response) => {
   const id = req.params.id;
 
   if (!isValidUUID(id)) {
