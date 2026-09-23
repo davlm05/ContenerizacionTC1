@@ -39,7 +39,7 @@ services:
   Tarea1Keycloak:
     image: quay.io/keycloak/keycloak:26.0
     container_name: Tarea1Keycloak
-    command: start-dev 		# Se inicia en modo dev para omitir el uso de certificados
+    command: start-dev 	--import-realm	  # Se inicia en modo dev para omitir el uso de certificados
     environment:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://Tarea1DB:5432/${DB_NAME}
@@ -51,6 +51,8 @@ services:
       KC_HOSTNAME_STRICT: "false"
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "false"
       KC_HTTP_ENABLED: "true"
+    volumes:
+    - ./realm-keycloak.json:/opt/keycloak/data/import/realm-keycloak.json:ro
     ports:
       - "8000:${SERVER_PORT}"
     depends_on:

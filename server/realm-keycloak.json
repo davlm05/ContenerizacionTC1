@@ -417,6 +417,24 @@
     }
   },
   "groups": [],
+  "users": [
+    {
+      "username": "juanprueba",
+      "email": "juan@prueba.com",
+      "firstName": "Juan",
+      "lastName": "Prueba",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "passwordAdmin",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["admin"]
+    }
+  ],
   "defaultRole": {
     "id": "23da0418-cd4b-4345-bda6-64d5d308b2a1",
     "name": "default-roles-contenerizaciontc1",
