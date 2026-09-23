@@ -106,8 +106,44 @@ Se asume que la terminal se encuentra abierta en la raíz del proyecto (`Tarea_1
 * **Gestión de Variables y Seguridad:**
   * En lugar de depender exclusivamente de archivos `.env` convencionales, la configuración de Kubernetes centraliza las variables del sistema y credenciales a través de recursos nativos (`ConfigMap` y `Secret`).
 * 
-## Pruebas
+## Pruebas de API (PowerShell / Windows)
 
-### Unitarias
-### integración
-### Como ejecutar
+### 1. Comprobar estado del servidor (Health & Ready)
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:8080/health" -Method Get
+```
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:8080/ready" -Method Get
+```
+
+### 2. Listar usuarios
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:8080/users" -Method Get
+```
+
+### 3. Crear un nuevo usuario
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:8080/users" -Method Post -Headers @{"Content-Type"="application/json"} -Body '{"name":"Carlos","lastname":"Perez","document":"111222333","address":"San Jose","age":30,"email":"carlos@example.com","phone":"8888-8888"}'
+```
+
+### 4. Obtener un usuario específico
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:8080/users/<UUID>" -Method Get
+```
+
+### 5. Actualizar un usuario
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:8080/users/<UUID>" -Method Put -Headers @{"Content-Type"="application/json"} -Body '{"address": "Nueva direccion actualizada", "age": 31}'
+```
+
+### 6. Eliminar un usuario
+
+```powershell
+Invoke-RestMethod -Uri "http://localhost:8080/users/<UUID>" -Method Delete
+```
