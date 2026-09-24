@@ -15,7 +15,7 @@ spec:
       containers:
         - name: server
           image: tarea1-server:latest
-          imagePullPolicy: Never
+          imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
                 name: app-config
@@ -25,6 +25,8 @@ spec:
                 secretKeyRef:
                   name: app-secret
                   key: DB_PASSWORD
+          ports:
+            - containerPort: 8080
           livenessProbe:
             httpGet:
               path: /health
@@ -43,11 +45,9 @@ kind: Service
 metadata:
   name: server-svc
 spec:
-  type: NodePort
+  type: LoadBalancer
   selector:
     app: server
   ports:
     - port: 8080
       targetPort: 8080
-      nodePort: 30080
-

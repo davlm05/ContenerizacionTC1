@@ -42,49 +42,71 @@ Se asume que el usuario ya tiene el repositorio de GitHub clonado en su entorno 
 
    Este comando detendrá y eliminará los contenedores, pero no eliminará el volumen de la base de datos, por lo que los datos persistirán para futuras ejecuciones.
 
-### Ejecución con Kubernetes (Kind y Kustomize)
+# Ejecución con Kubernetes (Docker Desktop)
 
-Se asume que la terminal se encuentra abierta en la raíz del proyecto (`Tarea_1`).
+Se asume que la terminal se encuentra abierta en la raíz del proyecto (`Tarea_1`) y que la opción **Enable Kubernetes** está activada en la configuración de Docker Desktop.
 
-1. Dirigirse al directorio `server` y construir la imagen de Docker del servicio para tenerla disponible de forma local:
+## 1. Construir la imagen de Docker
 
-   ```bash
-   cd server
-   docker build -t tarea1-server:latest .
-   cd ..
-   ```
+Dirigirse al directorio `server` y construir la imagen de Docker del servicio:
 
-2. Crear el clúster de Kubernetes en Docker utilizando el archivo de configuración proveído:
+```bash
+cd server
+docker build -t tarea1-server:latest .
+cd ..
+```
 
-   ```bash
-   kind create cluster --config k8s/kind-config.yaml
-   ```
+## 2. Configurar el contexto de Kubernetes
 
-3. Cargar la imagen del servidor previamente construida dentro del clúster de Kind:
+Asegurarse de que el contexto de `kubectl` esté apuntando al clúster de Docker Desktop:
 
-   ```bash
-   kind load docker-image tarea1-server:latest --name tarea1-cluster
-   ```
+```bash
+kubectl config use-context docker-desktop
+```
 
-4. Desplegar toda la infraestructura (Base de datos, Servidor de TypeScript y Keycloak) utilizando Kustomize:
+## 3. Desplegar la infraestructura
 
-   ```bash
-   kubectl apply -k k8s/overlays/dev
-   ```
+Desplegar toda la infraestructura utilizando **Kustomize**. Esto incluye:
 
-   *Nota: En este entorno, la inicialización de la base de datos es manejada directamente por Kubernetes montando un `ConfigMap` con las instrucciones SQL, lo cual aligera la responsabilidad del servidor.*
+* Base de datos
+* Servidor de TypeScript
+* Keycloak
 
-5. Se puede comprobar que los servicios están funcionando y verificar cuándo estén listos revisando el estado de los *pods*:
+Ejecutar:
 
-   ```bash
-   kubectl get pods
-   ```
+```bash
+kubectl apply -k k8s/overlays/dev
+```
 
-6. Para eliminar el clúster y limpiar el entorno, utilizar el siguiente comando:
+> **Nota:** En este entorno, la inicialización de la base de datos es manejada directamente por Kubernetes mediante el montaje de un `ConfigMap` que contiene las instrucciones SQL. Esto permite aligerar la responsabilidad del servidor.
 
-   ```bash
-   kind delete cluster --name tarea1-cluster
-   ```
+## 4. Comprobar el estado de los servicios
+
+Para comprobar que los servicios se están ejecutando y verificar cuándo estén listos, revisar el estado de los pods:
+
+```bash
+kubectl get pods
+```
+
+Los pods deben aparecer con un estado similar a:
+
+```text
+NAME                         READY   STATUS    RESTARTS   AGE
+...
+```
+
+Esperar hasta que los pods necesarios se encuentren en estado `Running` y estén listos.
+
+## 5. Eliminar los recursos
+
+Para eliminar todos los recursos desplegados y limpiar el entorno, ejecutar:
+
+```bash
+kubectl delete -k k8s/overlays/dev
+```
+
+Esto eliminará los recursos definidos en el overlay de desarrollo de Kustomize.
+
 
 ## Justificaciones
 
@@ -234,15 +256,15 @@ configuración necesaria.
 
 ## Uso de inteligencia artificial
 
-Se usaron herramientas de inteligencia artificial como apoyo durante el desarrollo de las
+- Se usaron herramientas de inteligencia artificial como apoyo durante el desarrollo de las
 pruebas automatizadas con Jest, para comprender y estructucturar, ademas de ayudar con
 analisis de errores durante su ejecucion y la interaccion que las pruebas tienen con
-PostgreSQL, Docker Compose y Keycloak.
-
-El código sugerido fue revisado y adaptado al proyecto por los integrantes del
+PostgreSQL, Docker Compose y Keycloak. El código sugerido fue revisado y adaptado al proyecto por los integrantes del
 grupo. Todas las pruebas fueron ejecutadas manualmente en el entorno local y se
 verificó su comportamiento contra los servicios reales de Docker Compose,
 PostgreSQL y Keycloak.
+
+- Se usaron herramientas de inteligencia artificial como apoyo para la escritura correcta y estructurada del README.MD
 
 Las decisiones finales de implementación, la adaptación al código existente y
 la validación de los resultados fueron realizadas por el grupo.

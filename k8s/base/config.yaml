@@ -3,13 +3,11 @@ kind: ConfigMap
 metadata:
   name: app-config
 data:
-  # Servidor
   DB_HOST: "postgres-svc"
   DB_PORT: "5432"
   DB_NAME: "tc1_db"
   DB_USER: "postgres"
   PORT: "8080"
-  # Keycloak
   KC_DB: "postgres"
   KC_DB_URL: "jdbc:postgresql://postgres-svc:5432/tc1_db"
   KC_DB_USERNAME: "postgres"
