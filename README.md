@@ -9,6 +9,7 @@
 * Tener Docker instalado y en ejecución.
 * Tener el repositorio de GitHub clonado en el entorno local.
 * Para el despliegue con Kubernetes, contar con `kubectl` y `kind` instalados en el sistema.
+* Tener Node.js y npm instalados para ejecutar las pruebas automatizadas.
 
 ### Ejecución con Docker Compose
 
@@ -147,3 +148,94 @@ Invoke-RestMethod -Uri "http://localhost:8080/users/<UUID>" -Method Put -Headers
 ```powershell
 Invoke-RestMethod -Uri "http://localhost:8080/users/<UUID>" -Method Delete
 ```
+
+## Pruebas automatizadas
+
+El proyecto incluye pruebas unitarias y de integración implementadas con Jest.
+
+Las pruebas unitarias verifican lógica aislada del servicio sin depender de
+PostgreSQL ni de Keycloak. Las pruebas de integración ejercitan la API contra
+la pila real levantada mediante Docker Compose.
+
+### Preparación
+
+Antes de ejecutar las pruebas, se debe tener la pila de Docker Compose en
+funcionamiento:
+
+```bash
+docker compose up -d
+
+También se deben instalar las dependencias del proyecto:
+
+```bash
+npm install
+
+Las variables necesarias se obtienen a partir del archivo .env. Para crear
+este archivo se puede copiar .env.example:
+
+```bash
+cp .env.example .env
+
+### Ejecucion de las pruebas
+
+
+
+Desde el directorio "server" del proyecto:
+
+Ejecutar todas las pruebas:
+
+```bash
+npm test
+
+Ejecutar solamente las pruebas unitarias:
+
+```bash
+npm run test:unit
+
+Ejecutar solamente las pruebas de integración:
+
+```bash
+npm run test:integration
+
+Cobertura de las pruebas
+
+Las pruebas automatizadas comprueban:
+
+validación del formato UUID;
+autorización según roles;
+GET /health;
+GET /ready y conexión real con PostgreSQL;
+listado y filtrado de usuarios;
+creación, consulta, actualización y eliminación de usuarios;
+respuesta 400 ante entradas inválidas;
+respuesta 404 ante recursos inexistentes;
+respuesta 401 cuando falta un token válido;
+respuesta 403 cuando el token es válido pero el usuario no posee el rol
+requerido;
+obtención y validación de tokens reales mediante Keycloak;
+persistencia de los datos de PostgreSQL después de ejecutar
+docker compose down y volver a levantar los contenedores.
+
+La prueba de persistencia destruye y vuelve a crear los contenedores mediante
+Docker Compose, pero no elimina el volumen de PostgreSQL. Pero esto hace que tarden
+más que las otras pruebas
+
+El client secret utilizado para las pruebas de autenticación no se almacena en
+el repositorio. Las pruebas consultan dinámicamente a Keycloak para obtener la
+configuración necesaria.
+
+
+## Uso de inteligencia artificial
+
+Se usaron herramientas de inteligencia artificial como apoyo durante el desarrollo de las
+pruebas automatizadas con Jest, para comprender y estructucturar, ademas de ayudar con
+analisis de errores durante su ejecucion y la interaccion que las pruebas tienen con
+ PostgreSQL, Docker Compose y Keycloak.
+
+El código sugerido fue revisado y adaptado al proyecto por los integrantes del
+grupo. Todas las pruebas fueron ejecutadas manualmente en el entorno local y se
+verificó su comportamiento contra los servicios reales de Docker Compose,
+PostgreSQL y Keycloak.
+
+Las decisiones finales de implementación, la adaptación al código existente y
+la validación de los resultados fueron realizadas por el grupo.
