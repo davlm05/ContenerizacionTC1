@@ -149,6 +149,7 @@ Invoke-RestMethod -Uri "http://localhost:8080/users/<UUID>" -Method Put -Headers
 Invoke-RestMethod -Uri "http://localhost:8080/users/<UUID>" -Method Delete
 ```
 
+
 ## Pruebas automatizadas
 
 El proyecto incluye pruebas unitarias y de integración implementadas con Jest.
@@ -164,17 +165,20 @@ funcionamiento:
 
 ```bash
 docker compose up -d
+```
 
 También se deben instalar las dependencias del proyecto:
 
 ```bash
 npm install
+```
 
 Las variables necesarias se obtienen a partir del archivo .env. Para crear
 este archivo se puede copiar .env.example:
 
 ```bash
 cp .env.example .env
+```
 
 ### Ejecucion de las pruebas
 
@@ -186,16 +190,19 @@ Ejecutar todas las pruebas:
 
 ```bash
 npm test
+```
 
 Ejecutar solamente las pruebas unitarias:
 
 ```bash
 npm run test:unit
+```
 
 Ejecutar solamente las pruebas de integración:
 
 ```bash
 npm run test:integration
+```
 
 Cobertura de las pruebas
 
@@ -230,7 +237,7 @@ configuración necesaria.
 Se usaron herramientas de inteligencia artificial como apoyo durante el desarrollo de las
 pruebas automatizadas con Jest, para comprender y estructucturar, ademas de ayudar con
 analisis de errores durante su ejecucion y la interaccion que las pruebas tienen con
- PostgreSQL, Docker Compose y Keycloak.
+PostgreSQL, Docker Compose y Keycloak.
 
 El código sugerido fue revisado y adaptado al proyecto por los integrantes del
 grupo. Todas las pruebas fueron ejecutadas manualmente en el entorno local y se
