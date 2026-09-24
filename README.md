@@ -2,6 +2,47 @@
 
 **Estudiantes:** David López Murillo - Tomás Blando - Lindsay Marín
 
+## Estructura del proyecto
+
+```bash
+TC1-Contenerizacion/
+├── k8s/
+│   ├── base/
+│   │   ├── config.yaml
+│   │   ├── keycloak.yaml
+│   │   ├── kustomization.yaml
+│   │   ├── postgres-init-cm.yaml
+│   │   ├── postgres.yaml
+│   │   └── server.yaml
+│   └── overlays/
+│       └── dev/
+│           └── kustomization.yaml
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   │   └── keycloak.ts
+│   │   ├── middleware/
+│   │   │   └── auth.ts
+│   │   ├── db.ts
+│   │   └── index.ts
+│   ├── tests/
+│   │   ├── helpers/
+│   │   ├── integration/
+│   │   └── unit/
+│   ├── .env.example
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   ├── init.sql
+│   ├── jest.config.js
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── realm-keycloak.json
+│   └── tsconfig.json
+├── kind-config.yaml
+├── README.md
+└── TC1_Contenerizacion.pdf
+```
+
 ## Instrucciones para la ejecución
 
 ### Requisitos
@@ -128,7 +169,7 @@ Esto eliminará los recursos definidos en el overlay de desarrollo de Kustomize.
 
 * **Gestión de Variables y Seguridad:**
   * En lugar de depender exclusivamente de archivos `.env` convencionales, la configuración de Kubernetes centraliza las variables del sistema y credenciales a través de recursos nativos (`ConfigMap` y `Secret`).
-* 
+
 ## Pruebas de API (PowerShell / Windows)
 
 ### 1. Comprobar estado del servidor (Health & Ready)
