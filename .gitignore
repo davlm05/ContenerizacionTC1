@@ -139,4 +139,6 @@ tools/custom-gcl.exe.hash
 !tsc/testdata/submoduleTriaged.txt
 
 server/.env
-server/dbVolumen/
+server/dbVolumen/.vs/
+/.vs/
+/server/dbVolumen/
