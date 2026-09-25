@@ -188,25 +188,20 @@ Para realizar estas operaciones, se debe enviar el token en el header:
 Authorization: Bearer <TOKEN>
 ```
 
-En PowerShell se puede definir el token y reutilizarlo en las solicitudes:
+El siguiente bloque obtiene un token válido y deja preparado el header
+`$headers`. Se puede copiar y pegar tal cual:
 
 ```powershell
-$token = "<TOKEN>"
-$headers = @{
-    "Authorization" = "Bearer $token"
-}
-```
-```
 $bodyToken = @{
     client_id     = "tc1-db"
-    client_secret = "2bynLfyGIoODSNreTrTuJ0UjfIuU7IfT"
+    client_secret = "**********"
     username      = "juanprueba"
     password      = "passwordAdmin"
     grant_type    = "password"
 }
 
 $response = Invoke-RestMethod `
-    -Uri "http://localhost:8000/realms/ContenerizacionTC1/protocol/openid-connect/token" `
+    -Uri "http://localhost:8001/realms/ContenerizacionTC1/protocol/openid-connect/token" `
     -Method Post `
     -ContentType "application/x-www-form-urlencoded" `
     -Body $bodyToken
@@ -215,7 +210,14 @@ $token = $response.access_token
 
 $headers = @{ "Authorization" = "Bearer $token" }
 ```
-> Reemplace `<TOKEN>` por un token válido generado por el sistema de autenticación.
+
+> **Sobre `client_secret`:** el valor son diez asteriscos literales, no un dato
+> censurado. El realm se exportó con el secret enmascarado en
+> `realm-keycloak.json`, y Keycloak lo importa tal cual, por lo que ese es el
+> secret efectivo del cliente `tc1-db`.
+
+El token expira a los pocos minutos. Si una operación protegida responde `401`,
+se vuelve a ejecutar el bloque anterior.
 
 ---
 
@@ -331,16 +333,22 @@ Respuesta esperada:
 
 ```json
 {
-  "id": "UUID",
+  "userid": "d6391fb8-10c5-4ce1-9772-17d4a22fed95",
   "name": "Carlos",
   "lastname": "Perez",
   "document": "111222333",
   "address": "San Jose",
   "age": 30,
   "email": "carlos@example.com",
-  "phone": "8888-8888"
+  "phone": "8888-8888",
+  "createdat": "2026-09-25T02:38:37.164Z",
+  "updatedat": "2026-09-25T02:38:37.164Z",
+  "deletedat": null
 }
 ```
+
+Los nombres de los campos llegan en minúscula (`userid`, `createdat`) porque las
+columnas de `init.sql` no están entrecomilladas y PostgreSQL las normaliza.
 
 ---
 
@@ -435,17 +443,9 @@ HTTP 204 No Content
 
 ### Ejemplo completo usando un token
 
-Primero se define el token:
-
-```powershell
-$token = "<TOKEN>"
-
-$headers = @{
-    "Authorization" = "Bearer $token"
-}
-```
-
-Después se puede utilizar `$headers` en cualquier operación protegida:
+El bloque de la sección **Autorización** ya deja definida la variable `$headers`.
+Si se abrió una terminal nueva, se vuelve a ejecutar ese bloque para regenerar el
+token y luego se usa `$headers` en cualquier operación protegida:
 
 ```powershell
 Invoke-RestMethod `

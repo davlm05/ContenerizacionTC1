@@ -6,7 +6,7 @@ export const keycloakConfig = {
 
   issuer:
     process.env.KC_ISSUER ??
-    'http://Tarea1Keycloak:8000/realms/ContenerizacionTC1',
+    'http://localhost:8001/realms/ContenerizacionTC1',
 
   jwksUri:
     process.env.KC_JWKS_URI ??

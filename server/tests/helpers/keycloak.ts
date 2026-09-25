@@ -3,7 +3,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 export const KEYCLOAK_URL =
-  process.env.KC_HOSTNAME || 'http://localhost:8000';
+  process.env.KC_HOSTNAME || 'http://localhost:8001';
 
 export const REALM = 'ContenerizacionTC1';
 

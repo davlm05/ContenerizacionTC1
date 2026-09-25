@@ -1,8 +1,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: keycloak
-spec:
+  name: tarea1keycloak
+spec: 
   replicas: 1
   selector:
     matchLabels:
@@ -19,6 +19,10 @@ spec:
             - "start-dev"
             - "--import-realm"
           env:
+            - name: KC_HOSTNAME
+              value: "http://localhost:8001"
+            - name: KC_HOSTNAME_STRICT
+              value: "false"
             - name: KC_HTTP_ENABLED
               value: "true"
             - name: KC_HEALTH_ENABLED
@@ -85,12 +89,16 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: keycloak-svc
+  name: tarea1keycloak
 spec:
   type: LoadBalancer
   selector:
     app: keycloak
   ports:
+    # Un solo puerto: Docker Desktop publica en el host TODOS los puertos de un
+    # Service LoadBalancer, y declarar 8080 aqui chocaba con el de server-svc,
+    # dejando el EXTERNAL-IP en <pending>. El trafico interno (JWKS) usa este
+    # mismo puerto a traves del ClusterIP.
     - name: http
-      port: 8000
+      port: 8001
       targetPort: 8080

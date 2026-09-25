@@ -142,3 +142,4 @@ server/.env
 server/dbVolumen/.vs/
 /.vs/
 /server/dbVolumen/
+CLAUDE.md

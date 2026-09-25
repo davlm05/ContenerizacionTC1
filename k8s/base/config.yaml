@@ -11,6 +11,11 @@ data:
   KC_DB: "postgres"
   KC_DB_URL: "jdbc:postgresql://postgres-svc:5432/tc1_db"
   KC_DB_USERNAME: "postgres"
+  # Debe coincidir exactamente con el claim iss del token, que Keycloak
+  # genera a partir de KC_HOSTNAME (ver keycloak.yaml).
+  KC_ISSUER: "http://localhost:8001/realms/ContenerizacionTC1"
+  # El JWKS se consulta dentro del cluster, por el Service y su puerto interno.
+  KC_JWKS_URI: "http://tarea1keycloak:8001/realms/ContenerizacionTC1/protocol/openid-connect/certs"
 ---
 apiVersion: v1
 kind: Secret
