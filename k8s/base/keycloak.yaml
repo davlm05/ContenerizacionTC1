@@ -15,8 +15,12 @@ spec:
       containers:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.0
-          args: ["start-dev"]
+          args: 
+            - "start-dev"
+            - "--import-realm"
           env:
+            - name: KC_HTTP_ENABLED
+              value: "true"
             - name: KC_HEALTH_ENABLED
               value: "true"
             - name: KC_DB
@@ -54,6 +58,11 @@ spec:
               containerPort: 8080
             - name: management
               containerPort: 9000
+          volumeMounts:
+            - name: realm-volume
+              mountPath: /opt/keycloak/data/import/realm-keycloak.json
+              subPath: realm-keycloak.json
+              readOnly: true
           livenessProbe:
             httpGet:
               path: /health/live
@@ -68,16 +77,20 @@ spec:
             initialDelaySeconds: 40
             periodSeconds: 10
             failureThreshold: 5
+      volumes:
+        - name: realm-volume
+          configMap:
+            name: keycloak-realm-config
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: keycloak-svc
 spec:
-  type: NodePort
+  type: LoadBalancer
   selector:
     app: keycloak
   ports:
-    - port: 8080
+    - name: http
+      port: 8000
       targetPort: 8080
-      nodePort: 30800

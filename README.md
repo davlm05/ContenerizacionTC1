@@ -172,46 +172,289 @@ Esto eliminará los recursos definidos en el overlay de desarrollo de Kustomize.
 
 ## Pruebas de API (PowerShell / Windows)
 
+La API se ejecuta por defecto en:
+
+```text
+http://localhost:8080
+```
+
+### Autorización
+
+Los endpoints que permiten **crear, actualizar y eliminar usuarios** requieren autenticación y el rol `admin`.
+
+Para realizar estas operaciones, se debe enviar el token en el header:
+
+```text
+Authorization: Bearer <TOKEN>
+```
+
+En PowerShell se puede definir el token y reutilizarlo en las solicitudes:
+
+```powershell
+$token = "<TOKEN>"
+$headers = @{
+    "Authorization" = "Bearer $token"
+}
+```
+```
+$bodyToken = @{
+    client_id     = "tc1-db"
+    client_secret = "2bynLfyGIoODSNreTrTuJ0UjfIuU7IfT"
+    username      = "juanprueba"
+    password      = "passwordAdmin"
+    grant_type    = "password"
+}
+
+$response = Invoke-RestMethod `
+    -Uri "http://localhost:8000/realms/ContenerizacionTC1/protocol/openid-connect/token" `
+    -Method Post `
+    -ContentType "application/x-www-form-urlencoded" `
+    -Body $bodyToken
+
+$token = $response.access_token
+
+$headers = @{ "Authorization" = "Bearer $token" }
+```
+> Reemplace `<TOKEN>` por un token válido generado por el sistema de autenticación.
+
+---
+
 ### 1. Comprobar estado del servidor (Health & Ready)
 
-```powershell
-Invoke-RestMethod -Uri "http://localhost:8080/health" -Method Get
-```
+#### Health
+
+Este endpoint comprueba que el servidor esté funcionando.
 
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:8080/ready" -Method Get
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/health" `
+    -Method Get
 ```
+
+Respuesta esperada:
+
+```json
+{
+  "status": "ok"
+}
+```
+
+#### Ready
+
+Este endpoint comprueba que el servidor pueda conectarse correctamente a la base de datos.
+
+```powershell
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/ready" `
+    -Method Get
+```
+
+Si la base de datos está disponible:
+
+```json
+{
+  "status": "ready",
+  "database": "connected"
+}
+```
+
+---
 
 ### 2. Listar usuarios
 
+Este endpoint no requiere autenticación.
+
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:8080/users" -Method Get
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/users" `
+    -Method Get
 ```
+
+También permite filtrar usuarios mediante parámetros de consulta:
+
+```powershell
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/users?name=Carlos" `
+    -Method Get
+```
+
+Filtros disponibles:
+
+```text
+document
+name
+lastname
+age
+```
+
+Por ejemplo:
+
+```powershell
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/users?lastname=Perez&age=30" `
+    -Method Get
+```
+
+---
 
 ### 3. Crear un nuevo usuario
 
+Este endpoint requiere:
+
+* Token de autenticación.
+* Rol `admin`.
+
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:8080/users" -Method Post -Headers @{"Content-Type"="application/json"} -Body '{"name":"Carlos","lastname":"Perez","document":"111222333","address":"San Jose","age":30,"email":"carlos@example.com","phone":"8888-8888"}'
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/users" `
+    -Method Post `
+    -Headers $headers `
+    -ContentType "application/json" `
+    -Body '{"name":"Carlos","lastname":"Perez","document":"111222333","address":"San Jose","age":30,"email":"carlos@example.com","phone":"8888-8888"}'
 ```
+
+Los campos obligatorios son:
+
+```text
+name
+lastname
+document
+address
+age
+```
+
+Los campos `email` y `phone` son opcionales.
+
+El campo `age` debe ser un número entero entre `1` y `100`.
+
+Respuesta esperada:
+
+```json
+{
+  "id": "UUID",
+  "name": "Carlos",
+  "lastname": "Perez",
+  "document": "111222333",
+  "address": "San Jose",
+  "age": 30,
+  "email": "carlos@example.com",
+  "phone": "8888-8888"
+}
+```
+
+---
 
 ### 4. Obtener un usuario específico
 
+Este endpoint no requiere autenticación.
+
+Reemplace `<UUID>` por el identificador del usuario:
+
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:8080/users/<UUID>" -Method Get
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/users/<UUID>" `
+    -Method Get
 ```
+
+Ejemplo:
+
+```powershell
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/users/550e8400-e29b-41d4-a716-446655440000" `
+    -Method Get
+```
+
+El identificador debe tener un formato UUID válido.
+
+---
 
 ### 5. Actualizar un usuario
 
+Este endpoint requiere:
+
+* Token de autenticación.
+* Rol `admin`.
+
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:8080/users/<UUID>" -Method Put -Headers @{"Content-Type"="application/json"} -Body '{"address": "Nueva direccion actualizada", "age": 31}'
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/users/<UUID>" `
+    -Method Put `
+    -Headers $headers `
+    -ContentType "application/json" `
+    -Body '{"address":"Nueva direccion actualizada","age":31}'
 ```
+
+No es necesario enviar todos los campos. Se pueden actualizar únicamente los campos que se desean modificar.
+
+Por ejemplo, para actualizar nombre, correo y teléfono:
+
+```powershell
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/users/<UUID>" `
+    -Method Put `
+    -Headers $headers `
+    -ContentType "application/json" `
+    -Body '{"name":"Carlos Antonio","email":"nuevo@example.com","phone":"8888-9999"}'
+```
+
+---
 
 ### 6. Eliminar un usuario
 
+Este endpoint requiere:
+
+* Token de autenticación.
+* Rol `admin`.
+
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:8080/users/<UUID>" -Method Delete
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/users/<UUID>" `
+    -Method Delete `
+    -Headers $headers
 ```
 
+Si la eliminación se realiza correctamente, el servidor responde con:
+
+```text
+HTTP 204 No Content
+```
+
+---
+
+### Resumen de autorización
+
+| Método | Endpoint     | Autenticación | Rol requerido |
+| ------ | ------------ | ------------- | ------------- |
+| GET    | `/health`    | No            | —             |
+| GET    | `/ready`     | No            | —             |
+| GET    | `/users`     | No            | —             |
+| GET    | `/users/:id` | No            | —             |
+| POST   | `/users`     | Sí            | `admin`       |
+| PUT    | `/users/:id` | Sí            | `admin`       |
+| DELETE | `/users/:id` | Sí            | `admin`       |
+
+### Ejemplo completo usando un token
+
+Primero se define el token:
+
+```powershell
+$token = "<TOKEN>"
+
+$headers = @{
+    "Authorization" = "Bearer $token"
+}
+```
+
+Después se puede utilizar `$headers` en cualquier operación protegida:
+
+```powershell
+Invoke-RestMethod `
+    -Uri "http://localhost:8080/users" `
+    -Method Post `
+    -Headers $headers `
+    -ContentType "application/json" `
+    -Body '{"name":"Carlos","lastname":"Perez","document":"111222333","address":"San Jose","age":30}'
+```
 
 ## Pruebas automatizadas
 
