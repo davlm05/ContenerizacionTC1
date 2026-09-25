@@ -23,14 +23,3 @@ stringData:
   KC_DB_PASSWORD: "postgres"
   KC_BOOTSTRAP_ADMIN_USERNAME: "admin"
   KC_BOOTSTRAP_ADMIN_PASSWORD: "passwordAdmin"
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: keycloak-realm-config
-data:
-  realm-keycloak.json: |
-    {
-      "realm": "my-realm",
-      "enabled": true
-    }
